@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#8e1b2b"><title>Un regalo personal</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;600;700&display=swap">
+<style>body{margin:0;background:#8e1b2b;color:#f3ecdd}#puerta{min-height:100svh;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;font:18px/1.5 Figtree,system-ui,sans-serif}#puerta h1{font:500 clamp(36px,8vw,60px)/1.08 "Bodoni Moda",Didot,serif;margin:0}#puerta p{margin:0 auto;max-width:34ch}</style></head>
+<body><div id="puerta"><h1>Un regalo personal</h1><p id="msj" role="status">Preparando tu regalo…</p></div>
+<script type="module">
+// Todo el contenido está cifrado (AES-GCM). La clave solo viaja en el QR, después del #, y nunca llega al servidor.
+const msj=t=>document.getElementById('msj').textContent=t;
+addEventListener('hashchange',()=>location.reload());
+const k=location.hash.slice(1);
+if(!/^[\w-]{22}$/.test(k))msj('Esta página se abre únicamente con su tarjeta. Escanea el código QR.');
+else try{
+  const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const abre=async f=>{const r=await fetch('d/'+f);if(!r.ok)throw Error('red');const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12))};
+  const p=JSON.parse(new TextDecoder().decode(await abre('inicio.bin')));
+  const cache={},url=(id,x)=>{const n=id+'.'+x;return cache[n]??=abre(p.archivos[n]).then(b=>URL.createObjectURL(new Blob([b],{type:x=='mp4'?'video/mp4':'image/jpeg'}))).catch(e=>{delete cache[n];throw e})};
+  await url('mundo9','jpg');
+  const s=document.createElement('style');s.textContent=p.css;document.head.append(s);
+  document.getElementById('puerta').remove();document.body.insertAdjacentHTML('beforeend',p.html);
+  (0,eval)(p.js)(p.medios,url);
+}catch(e){console.error(e);msj(e.name=='OperationError'?'Este código no corresponde al regalo. Vuelve a escanear el QR de la tarjeta.':'No pudimos abrir el regalo. Revisa tu conexión y vuelve a escanear el QR.')}
+</script></body></html>
