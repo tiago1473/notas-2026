@@ -14,7 +14,7 @@ else try{
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const abre=async f=>{const r=await fetch('d/'+f);if(!r.ok)throw Error('red');const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12))};
   const p=JSON.parse(new TextDecoder().decode(await abre('inicio.bin')));
-  const cache={},url=(id,x)=>{const n=id+'.'+x;return cache[n]??=abre(p.archivos[n]).then(b=>URL.createObjectURL(new Blob([b],{type:x=='mp4'?'video/mp4':'image/jpeg'}))).catch(e=>{delete cache[n];throw e})};
+  const cache={},url=(id,x)=>{const n=id+'.'+x;return cache[n]??=abre(p.archivos[n]).then(b=>URL.createObjectURL(new Blob([b],{type:x=='mp4'?'video/mp4':x=='webp'?'image/webp':'image/jpeg'}))).catch(e=>{delete cache[n];throw e})};
   await url('mundo9','jpg');
   const s=document.createElement('style');s.textContent=p.css;document.head.append(s);
   document.getElementById('puerta').remove();document.body.insertAdjacentHTML('beforeend',p.html);
